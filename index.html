@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevTools Suite - Professional Development Toolkit</title>
+    <style>
+        /* ========== CSS VARIABLES ========== */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #f1f5f9;
+            --success: #10b981;
+            --success-hover: #059669;
+            --warning: #f59e0b;
+            --warning-hover: #d97706;
+            --danger: #ef4444;
+            --danger-hover: #dc2626;
+            --dark: #1e293b;
+            --light: #ffffff;
+            --border: #e2e8f0;
+            --text: #334155;
+            --text-muted: #64748b;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --font-mono: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+        }
+
+        /* ========== RESET & BASE ========== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--gradient);
+            min-height: 100vh;
+            color: var(--text);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ========== LAYOUT COMPONENTS ========== */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: var(--light);
+        }
+
+        .header__title {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            letter-spacing: -0.02em;
+        }
+
+        .header__subtitle {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            opacity: 0.9;
+            font-weight: 400;
+        }
+
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        /* ========== CARD COMPONENTS ========== */
+        .tool-card {
+            background: var(--light);
+            border-radius: var(--radius);
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+            border: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tool-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient);
+        }
+
+        .tool-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .tool-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--secondary);
+        }
+
+        .tool-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--dark);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* ========== FORM COMPONENTS ========== */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 0.9rem;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            font-family: inherit;
+            background: var(--light);
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .form-textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .input-group .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: auto;
+            margin: 0;
+        }
+
+        /* ========== BUTTON COMPONENTS ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--primary);
+            color: var(--light);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-right: 0.75rem;
+            margin-bottom: 0.75rem;
+            text-decoration: none;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn--success { background: var(--success); }
+        .btn--success:hover { background: var(--success-hover); }
+
+        .btn--warning { background: var(--warning); color: var(--dark); }
+        .btn--warning:hover { background: var(--warning-hover); }
+
+        .btn--danger { background: var(--danger); }
+        .btn--danger:hover { background: var(--danger-hover); }
+
+        .btn--copy {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn--copy.copied::after {
+            content: '✓ Copiado!';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: copyFeedback 2s ease;
+        }
+
+        @keyframes copyFeedback {
+            0%, 100% { opacity: 0; }
+            20%, 80% { opacity: 1; }
+        }
+
+        /* ========== OUTPUT COMPONENTS ========== */
+        .output {
+            background: var(--secondary);
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+            min-height: 80px;
+            max-height: 400px;
+            overflow-y: auto;
+            line-height: 1.5;
+        }
+
+        .output:empty::before {
+            content: 'O resultado aparecerá aqui...';
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* ========== STATUS COMPONENTS ========== */
+        .status {
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            margin-top: 1rem;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .status--success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .status--error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
+        /* ========== PROFESSIONAL SIGNATURE ========== */
+        .signature {
+            margin-top: 4rem;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: var(--radius);
+            padding: 3rem 2rem;
+            text-align: center;
+            color: var(--light);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .signature::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .signature__content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .signature__name {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, #fff, #e2e8f0);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.02em;
+        }
+
+        .signature__title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            opacity: 0.9;
+            color: #cbd5e1;
+        }
+
+        .signature__description {
+            font-size: 1rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.7;
+        }
+
+        .signature__links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .signature__link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 1.1rem;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            transition: var(--transition);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .signature__link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .signature__link-icon {
+            font-size: 1.2rem;
+        }
+
+        .signature__technologies {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .signature__tech-title {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            opacity: 0.8;
+            font-weight: 500;
+        }
+
+        .signature__tech-list {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .signature__tech-item {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        /* ========== RESPONSIVE DESIGN ========== */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .tools-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .tool-card {
+                padding: 1.5rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+                gap: 0;
+            }
+            
+            .input-group .form-group {
+                margin-bottom: 1.5rem;
+            }
+            
+            .signature {
+                padding: 2rem 1.5rem;
+            }
+            
+            .signature__name {
+                font-size: 2rem;
+            }
+            
+            .signature__links {
+                flex-direction: column;
+                align-items: center;
+                gap: 1rem;
+            }
+            
+            .signature__tech-list {
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1 class="header__title">🛠️ DevTools Suite</h1>
+            <p class="header__subtitle">Professional Development Toolkit - Complete Suite of Essential Tools</p>
+        </header>
+
+        <!-- Tools Grid -->
+        <div class="tools-grid">
+            <!-- Fernet Encryption Tool -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <h3 class="tool-title">🔐 Criptografia Fernet</h3>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Texto para Processar:</label>
+                    <textarea class="form-textarea" id="fernet-text" placeholder="Digite seu texto aqui..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Chave (deixe vazio para auto-gerar):</label>
+                    <input type="text" class="form-input" id="fernet-key" placeholder="Chave Fernet (base64)">
+                </div>
+                <button class="btn" onclick="FernetTool.generateKey()">🔑 Gerar Chave</button>
+                <button class="btn btn--success" onclick="FernetTool.encrypt()">🔒 Criptografar</button>
+                <button class="btn btn--warning" onclick="FernetTool.decrypt()">🔓 Descriptografar</button>
+                <button class="btn btn--copy" onclick="ClipboardManager.copy('fernet-output')">📋 Copiar</button>
+                <div class="output" id="fernet-output"></div>
+                <div id="fernet-status" class="status"></div>
+            </div>
+
+            <!-- Password Generator Tool -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <h3 class="tool-title">🎯 Gerador de Senhas</h3>
+                </div>
+                <div class="input-group">
+                    <div class="form-group">
+                        <label class="form-label">Comprimento:</label>
+                        <input type="number" class="form-input" id="password-length" value="16" min="4" max="128">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quantidade:</label>
+                        <input type="number" class="form-input" id="password-count" value="5" min="1" max="50">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="password-upper" checked> Maiúsculas (A-Z)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="password-lower" checked> Minúsculas (a-z)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="password-numbers" checked> Números (0-9)
+                        </label>
+                        <label class="checkbox-item">
+                            <input type="checkbox" id="password-symbols" checked> Símbolos (!@#$%)
+                        </label>
+                    </div>
+                </div>
+                <button class="btn btn--success" onclick="PasswordTool.generate()">🎲 Gerar Senhas</button>
+                <button class="btn btn--copy" onclick="ClipboardManager.copy('password-output')">📋 Copiar</button>
+                <div class="output" id="password-output"></div>
+            </div>
+
+            <!-- Base64 Tool -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <h3 class="tool-title">🔤 Base64 Encoder/Decoder</h3>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Texto:</label>
+                    <textarea class="form-textarea" id="base64-text" placeholder="Digite seu texto aqui..."></textarea>
+                </div>
+                <button class="btn btn--success" onclick="Base64Tool.encode()">📤 Encode</button>
+                <button class="btn btn--warning" onclick="Base64Tool.decode()">📥 Decode</button>
+                <button class="btn btn--copy" onclick="ClipboardManager.copy('base64-output')">📋 Copiar</button>
+                <div class="output" id="base64-output"></div>
+            </div>
+
+            <!-- Hash Generator Tool -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <h3 class="tool-title">🏷️ Gerador de Hash</h3>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Texto para Hash:</label>
+                    <textarea class="form-textarea" id="hash-text" placeholder="Digite seu texto aqui..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Algoritmo:</label>
+                    <select class="form-select" id="hash-algorithm">
+                        <option value="SHA-256">SHA-256</option>
+                        <option value="SHA-512">SHA-512</option>
+                        <option value="SHA-1">SHA-1</option>
+                    </select>
+                </div>
+                <button class="btn btn--success" onclick="HashTool.generate()">🔨 Gerar Hash</button>
+                <button class="btn btn--copy" onclick="ClipboardManager.copy('hash-output')">📋 Copiar</button>
+                <div class="output" id="hash-output"></div>
+            </div>
+
+            <!-- URL Tools -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <h3 class="tool-title">🔗 Ferramentas de URL</h3>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">URL:</label>
+                    <input type="text" class="form-input" id="url-input" placeholder="https://exemplo.com/pagina-muito-longa">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Domínio Personalizado (opcional):</label>
+                    <input type="text" class="form-input" id="url-domain" placeholder="meusite.com">
+                </div>
+                <button class="btn btn--success" onclick="UrlTool.shorten()">✂️ Encurtar</button>
+                <button class="btn btn--warning" onclick="UrlTool.expand()">🔍 Expandir</button>
+                <button class="btn btn--copy" onclick="ClipboardManager.copy('url-output')">📋 Copiar</button>
+                <div class="output" id="url-output"></div>
+            </div>
+
+            <!-- JSON Formatter Tool -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <h3 class="tool-title">📋 Formatador JSON</h3>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">JSON:</label>
+                    <textarea class="form-textarea" id="json-text" placeholder='{"exemplo": "json", "array": [1,2,3]}'></textarea>
+                </div>
+                <button class="btn btn--success" onclick="JsonTool.format()">✨ Formatar</button>
+                <button class="btn" onclick="JsonTool.minify()">🗜️ Minificar</button>
+                <button class="btn btn--warning" onclick="JsonTool.validate()">✅ Validar</button>
+                <button class="btn btn--copy" onclick="ClipboardManager.copy('json-output')">📋 Copiar</button>
+                <div class="output" id="json-output"></div>
+                <div id="json-status" class="status"></div>
+            </div>
+
+            <!-- UUID Generator Tool -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <h3 class="tool-title">🆔 Gerador de UUID</h3>
+                </div>
+                <div class="input-group">
+                    <div class="form-group">
+                        <label class="form-label">Versão:</label>
+                        <select class="form-select" id="uuid-version">
+                            <option value="4">UUID v4 (Aleatório)</option>
+                            <option value="1">UUID v1 (Timestamp)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quantidade:</label>
+                        <input type="number" class="form-input" id="uuid-count" value="5" min="1" max="100">
+                    </div>
+                </div>
+                <button class="btn btn--success" onclick="UuidTool.generate()">🎲 Gerar UUIDs</button>
+                <button class="btn btn--copy" onclick="ClipboardManager.copy('uuid-output')">📋 Copiar</button>
+                <div class="output" id="uuid-output"></div>
+            </div>
+
+            <!-- Color Tools -->
+            <div class="tool-card">
+                <div class="tool-header">
+                    <h3 class="tool-title">🎨 Ferramentas de Cor</h3>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Seletor de Cor:</label>
+                    <input type="color" class="form-input" id="color-picker" value="#2563eb">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Código de Cor:</label>
+                    <input type="text" class="form-input" id="color-input" placeholder="#2563eb ou rgb(37,99,235)">
+                </div>
+                <button class="btn btn--success" onclick="ColorTool.convert()">🔄 Converter</button>
+                <button class="btn" onclick="ColorTool.generatePalette()">🎨 Gerar Paleta</button>
+                <button class="btn btn--copy" onclick="ClipboardManager.copy('color-output')">📋 Copiar</button>
+                <div class="output" id="color-output"></div>
+            </div>
+        </div>
+
+        <!-- Professional Signature -->
+        <div class="signature">
+            <div class="signature__content">
+                <h2 class="signature__name">Gabriel Ferreira</h2>
+                <p class="signature__title">Full Stack Developer & DevOps Engineer</p>
+                <p class="signature__description">
+                    Especialista em desenvolvimento de soluções robustas e escaláveis. 
+                    Apaixonado por clean code, arquitetura de software e tecnologias emergentes. 
+                    Criador de ferramentas que simplificam o trabalho de desenvolvedores.
+                </p>
+                <div class="signature__links">
+                    <a href="https://linkedin.com/in/devferreirag" target="_blank" class="signature__link">
+                        <span class="signature__link-icon">💼</span>
+                        LinkedIn Professional
+                    </a>
+                    <a href="https://github.com/devferreirag" target="_blank" class="signature__link">
+                        <span class="signature__link-icon">🚀</span>
+                        GitHub Portfolio
+                    </a>
+                    <a href="mailto:contato@gabrielferreira.dev" class="signature__link">
+                        <span class="signature__link-icon">📧</span>
+                        Contato Profissional
+                    </a>
+                </div>
+                <div class="signature__technologies">
+                    <p class="signature__tech-title">Tecnologias & Especialidades</p>
+                    <div class="signature__tech-list">
+                        <span class="signature__tech-item">JavaScript/TypeScript</span>
+                        <span class="signature__tech-item">React/Next.js</span>
+                        <span class="signature__tech-item">Node.js</span>
+                        <span class="signature__tech-item">Python</span>
+                        <span class="signature__tech-item">Docker</span>
+                        <span class="signature__tech-item">AWS/Azure</span>
+                        <span class="signature__tech-item">DevOps</span>
+                        <span class="signature__tech-item">Clean Architecture</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        'use strict';
+
+        // ========== CORE UTILITIES (DRY Principle) ==========
+        class DomUtils {
+            static getElement(id) {
+                return document.getElementById(id);
+            }
+
+            static getValue(id) {
+                const element = this.getElement(id);
+                return element ? element.value.trim() : '';
+            }
+
+            static setValue(id, value) {
+                const element = this.getElement(id);
+                if (element) element.value = value;
+            }
+
+            static setOutput(id, value) {
+                const element = this.getElement(id);
+                if (element) element.textContent = value;
+            }
+
+            static isChecked(id) {
+                const element = this.getElement(id);
+                return element ? element.checked : false;
+            }
+        }
+
+        class ValidationUtils {
+            static isEmpty(value) {
+                return !value || value.trim() === '';
+            }
+
+            static isValidJson(str) {
+                try {
+                    JSON.parse(str);
+                    return true;
+                } catch {
+                    return false;
+                }
+            }
+
+            static isValidUrl(str) {
+                try {
+                    new URL(str);
+                    return true;
+                } catch {
+                    return false;
+                }
+            }
+        }
+
+        // ========== STATUS MANAGER (Single Responsibility) ==========
+        class StatusManager {
+            static show(elementId, message, type = 'success') {
+                const element = DomUtils.getElement(elementId);
+                if (!element) return;
+
+                element.textContent = message;
+                element.className = `status status--${type}`;
+                element.style.display = 'block';
+
+                setTimeout(() => {
+                    element.style.display = 'none';
+                }, 3000);
+            }
+
+            static showSuccess(elementId, message) {
+                this.show(elementId, message, 'success');
+            }
+
+            static showError(elementId, message) {
+                this.show(elementId, message, 'error');
+            }
+        }
+
+        // ========== CLIPBOARD MANAGER (Single Responsibility) ==========
+        class ClipboardManager {
+            static async copy(outputElementId) {
+                const element = DomUtils.getElement(outputElementId);
+                if (!element) return;
+
+                const text = element.textContent;
+                if (!text || text.includes('aparecerá aqui')) {
+                    alert('Nada para copiar!');
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.writeText(text);
+                    this._showCopyFeedback(event.target);
+                } catch {
+                    this._fallbackCopy(text);
+                }
+            }
+
+            static _showCopyFeedback(button) {
+                button.classList.add('copied');
+                setTimeout(() => button.classList.remove('copied'), 2000);
+            }
+
+            static _fallbackCopy(text) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('Copiado para a área de transferência!');
+            }
+        }
+
+        // ========== CRYPTO UTILITIES (Single Responsibility) ==========
+        class CryptoManager {
+            static async generateKey() {
+                const key = new Uint8Array(32);
+                crypto.getRandomValues(key);
+                return btoa(String.fromCharCode(...key));
+            }
+
+            static base64ToArrayBuffer(base64) {
+                const binaryString = atob(base64);
+                const bytes = new Uint8Array(binaryString.length);
+                for (let i = 0; i < binaryString.length; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                return bytes;
+            }
+
+            static arrayBufferToBase64(buffer) {
+                const bytes = new Uint8Array(buffer);
+                let binary = '';
+                bytes.forEach(byte => binary += String.fromCharCode(byte));
+                return btoa(binary);
+            }
+
+            static async hash(text, algorithm) {
+                const encoder = new TextEncoder();
+                const data = encoder.encode(text);
+                const hashBuffer = await crypto.subtle.digest(algorithm, data);
+                const hashArray = Array.from(new Uint8Array(hashBuffer));
+                return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+            }
+        }
+
+        // ========== TOOL CLASSES (SOLID Principles) ==========
+
+        // Fernet Tool (Single Responsibility)
+        class FernetTool {
+            static async generateKey() {
+                try {
+                    const key = await CryptoManager.generateKey();
+                    DomUtils.setValue('fernet-key', key);
+                    StatusManager.showSuccess('fernet-status', 'Nova chave gerada com sucesso!');
+                } catch (error) {
+                    StatusManager.showError('fernet-status', `Erro ao gerar chave: ${error.message}`);
+                }
+            }
+
+            static async encrypt() {
+                try {
+                    const text = DomUtils.getValue('fernet-text');
+                    let keyInput = DomUtils.getValue('fernet-key');
+
+                    if (ValidationUtils.isEmpty(text)) {
+                        StatusManager.showError('fernet-status', 'Por favor, digite um texto para criptografar.');
+                        return;
+                    }
+
+                    if (ValidationUtils.isEmpty(keyInput)) {
+                        keyInput = await CryptoManager.generateKey();
+                        DomUtils.setValue('fernet-key', keyInput);
+                    }
+
+                    const result = await this._performEncryption(text, keyInput);
+                    DomUtils.setOutput('fernet-output', result);
+                    StatusManager.showSuccess('fernet-status', 'Texto criptografado com sucesso!');
+                } catch (error) {
+                    StatusManager.showError('fernet-status', `Erro na criptografia: ${error.message}`);
+                }
+            }
+
+            static async decrypt() {
+                try {
+                    const encryptedText = DomUtils.getValue('fernet-text');
+                    const keyInput = DomUtils.getValue('fernet-key');
+
+                    if (ValidationUtils.isEmpty(encryptedText) || ValidationUtils.isEmpty(keyInput)) {
+                        StatusManager.showError('fernet-status', 'Por favor, forneça o texto criptografado e a chave.');
+                        return;
+                    }
+
+                    const result = await this._performDecryption(encryptedText, keyInput);
+                    DomUtils.setOutput('fernet-output', result);
+                    StatusManager.showSuccess('fernet-status', 'Texto descriptografado com sucesso!');
+                } catch (error) {
+                    StatusManager.showError('fernet-status', `Erro na descriptografia: ${error.message}`);
+                }
+            }
+
+            static async _performEncryption(text, keyInput) {
+                const key = await crypto.subtle.importKey(
+                    'raw',
+                    CryptoManager.base64ToArrayBuffer(keyInput.slice(0, 44) + '='.repeat(44 - keyInput.slice(0, 44).length)),
+                    { name: 'AES-GCM' },
+                    false,
+                    ['encrypt']
+                );
+
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const encoded = new TextEncoder().encode(text);
+                const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+
+                return CryptoManager.arrayBufferToBase64(iv) + '.' + CryptoManager.arrayBufferToBase64(encrypted);
+            }
+
+            static async _performDecryption(encryptedText, keyInput) {
+                const [ivB64, encryptedB64] = encryptedText.split('.');
+                const key = await crypto.subtle.importKey(
+                    'raw',
+                    CryptoManager.base64ToArrayBuffer(keyInput.slice(0, 44) + '='.repeat(44 - keyInput.slice(0, 44).length)),
+                    { name: 'AES-GCM' },
+                    false,
+                    ['decrypt']
+                );
+
+                const iv = CryptoManager.base64ToArrayBuffer(ivB64);
+                const encrypted = CryptoManager.base64ToArrayBuffer(encryptedB64);
+                const decrypted = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, encrypted);
+
+                return new TextDecoder().decode(decrypted);
+            }
+        }
+
+        // Password Tool (Single Responsibility)
+        class PasswordTool {
+            static generate() {
+                const length = parseInt(DomUtils.getValue('password-length'));
+                const count = parseInt(DomUtils.getValue('password-count'));
+                const options = this._getPasswordOptions();
+
+                if (!this._validatePasswordOptions(options)) return;
+
+                const charset = this._buildCharset(options);
+                const passwords = this._generatePasswords(length, count, charset);
+
+                DomUtils.setOutput('password-output', passwords.join('\n'));
+            }
+
+            static _getPasswordOptions() {
+                return {
+                    upper: DomUtils.isChecked('password-upper'),
+                    lower: DomUtils.isChecked('password-lower'),
+                    numbers: DomUtils.isChecked('password-numbers'),
+                    symbols: DomUtils.isChecked('password-symbols')
+                };
+            }
+
+            static _validatePasswordOptions(options) {
+                const hasOption = Object.values(options).some(option => option);
+                if (!hasOption) {
+                    alert('Selecione pelo menos um tipo de caractere!');
+                    return false;
+                }
+                return true;
+            }
+
+            static _buildCharset(options) {
+                let charset = '';
+                if (options.upper) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                if (options.lower) charset += 'abcdefghijklmnopqrstuvwxyz';
+                if (options.numbers) charset += '0123456789';
+                if (options.symbols) charset += '!@#$%^&*()_+-=[]{}|;:,.<>?';
+                return charset;
+            }
+
+            static _generatePasswords(length, count, charset) {
+                const passwords = [];
+                for (let i = 0; i < count; i++) {
+                    let password = '';
+                    for (let j = 0; j < length; j++) {
+                        password += charset[Math.floor(Math.random() * charset.length)];
+                    }
+                    passwords.push(password);
+                }
+                return passwords;
+            }
+        }
+
+        // Base64 Tool (Single Responsibility)
+        class Base64Tool {
+            static encode() {
+                const text = DomUtils.getValue('base64-text');
+                if (ValidationUtils.isEmpty(text)) {
+                    DomUtils.setOutput('base64-output', 'Por favor, digite um texto para codificar.');
+                    return;
+                }
+
+                const encoded = btoa(unescape(encodeURIComponent(text)));
+                DomUtils.setOutput('base64-output', encoded);
+            }
+
+            static decode() {
+                const text = DomUtils.getValue('base64-text');
+                if (ValidationUtils.isEmpty(text)) {
+                    DomUtils.setOutput('base64-output', 'Por favor, digite um texto para decodificar.');
+                    return;
+                }
+
+                try {
+                    const decoded = decodeURIComponent(escape(atob(text)));
+                    DomUtils.setOutput('base64-output', decoded);
+                } catch (error) {
+                    DomUtils.setOutput('base64-output', 'Erro: Base64 inválido');
+                }
+            }
+        }
+
+        // Hash Tool (Single Responsibility)
+        class HashTool {
+            static async generate() {
+                const text = DomUtils.getValue('hash-text');
+                const algorithm = DomUtils.getValue('hash-algorithm');
+
+                if (ValidationUtils.isEmpty(text)) {
+                    DomUtils.setOutput('hash-output', 'Por favor, digite um texto para gerar hash.');
+                    return;
+                }
+
+                try {
+                    const hash = await CryptoManager.hash(text, algorithm);
+                    DomUtils.setOutput('hash-output', `${algorithm}: ${hash}`);
+                } catch (error) {
+                    DomUtils.setOutput('hash-output', `Erro ao gerar hash: ${error.message}`);
+                }
+            }
+        }
+
+        // URL Tool (Single Responsibility)
+        class UrlTool {
+            static shorten() {
+                const url = DomUtils.getValue('url-input');
+                const domain = DomUtils.getValue('url-domain') || 'short.ly';
+
+                if (ValidationUtils.isEmpty(url)) {
+                    DomUtils.setOutput('url-output', 'Por favor, digite uma URL.');
+                    return;
+                }
+
+                if (!ValidationUtils.isValidUrl(url)) {
+                    DomUtils.setOutput('url-output', 'Por favor, digite uma URL válida.');
+                    return;
+                }
+
+                const shortId = this._generateShortId();
+                const shortened = `https://${domain}/${shortId}`;
+                DomUtils.setOutput('url-output', `URL Encurtada: ${shortened}\nURL Original: ${url}`);
+            }
+
+            static expand() {
+                const url = DomUtils.getValue('url-input');
+
+                if (ValidationUtils.isEmpty(url)) {
+                    DomUtils.setOutput('url-output', 'Por favor, digite uma URL.');
+                    return;
+                }
+
+                DomUtils.setOutput('url-output', `URL Expandida: ${url}\n\nNota: Esta é uma simulação. Em produção, seria feita consulta ao serviço real.`);
+            }
+
+            static _generateShortId() {
+                return Math.random().toString(36).substr(2, 8);
+            }
+        }
+
+        // JSON Tool (Single Responsibility)
+        class JsonTool {
+            static format() {
+                const text = DomUtils.getValue('json-text');
+
+                if (ValidationUtils.isEmpty(text)) {
+                    StatusManager.showError('json-status', 'Por favor, digite um JSON para formatar.');
+                    return;
+                }
+
+                try {
+                    const parsed = JSON.parse(text);
+                    const formatted = JSON.stringify(parsed, null, 2);
+                    DomUtils.setOutput('json-output', formatted);
+                    StatusManager.showSuccess('json-status', 'JSON formatado com sucesso!');
+                } catch (error) {
+                    StatusManager.showError('json-status', `JSON inválido: ${error.message}`);
+                }
+            }
+
+            static minify() {
+                const text = DomUtils.getValue('json-text');
+
+                if (ValidationUtils.isEmpty(text)) {
+                    StatusManager.showError('json-status', 'Por favor, digite um JSON para minificar.');
+                    return;
+                }
+
+                try {
+                    const parsed = JSON.parse(text);
+                    const minified = JSON.stringify(parsed);
+                    DomUtils.setOutput('json-output', minified);
+                    StatusManager.showSuccess('json-status', 'JSON minificado com sucesso!');
+                } catch (error) {
+                    StatusManager.showError('json-status', `JSON inválido: ${error.message}`);
+                }
+            }
+
+            static validate() {
+                const text = DomUtils.getValue('json-text');
+
+                if (ValidationUtils.isEmpty(text)) {
+                    StatusManager.showError('json-status', 'Por favor, digite um JSON para validar.');
+                    return;
+                }
+
+                if (ValidationUtils.isValidJson(text)) {
+                    StatusManager.showSuccess('json-status', 'JSON válido!');
+                    DomUtils.setOutput('json-output', 'JSON válido - Estrutura correta detectada.');
+                } else {
+                    StatusManager.showError('json-status', 'JSON inválido!');
+                    DomUtils.setOutput('json-output', 'JSON inválido - Verifique a sintaxe.');
+                }
+            }
+        }
+
+        // UUID Tool (Single Responsibility)
+        class UuidTool {
+            static generate() {
+                const version = DomUtils.getValue('uuid-version');
+                const count = parseInt(DomUtils.getValue('uuid-count'));
+                const uuids = [];
+
+                for (let i = 0; i < count; i++) {
+                    uuids.push(version === '4' ? this._generateV4() : this._generateV1());
+                }
+
+                DomUtils.setOutput('uuid-output', uuids.join('\n'));
+            }
+
+            static _generateV4() {
+                return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+                    const r = Math.random() * 16 | 0;
+                    const v = c === 'x' ? r : (r & 0x3 | 0x8);
+                    return v.toString(16);
+                });
+            }
+
+            static _generateV1() {
+                const timestamp = Date.now();
+                const random = Math.random().toString(16).substr(2, 8);
+                return `${timestamp.toString(16)}-${random.substr(0,4)}-1${random.substr(4,3)}-${Math.random().toString(16).substr(2,4)}-${Math.random().toString(16).substr(2,12)}`;
+            }
+        }
+
+        // Color Tool (Single Responsibility)
+        class ColorTool {
+            static convert() {
+                const colorInput = DomUtils.getValue('color-input') || DomUtils.getValue('color-picker');
+
+                if (ValidationUtils.isEmpty(colorInput)) {
+                    DomUtils.setOutput('color-output', 'Por favor, selecione ou digite uma cor.');
+                    return;
+                }
+
+                try {
+                    const results = this._convertColor(colorInput);
+                    DomUtils.setOutput('color-output', results.join('\n'));
+                } catch (error) {
+                    DomUtils.setOutput('color-output', 'Formato de cor inválido');
+                }
+            }
+
+            static generatePalette() {
+                const baseColor = DomUtils.getValue('color-picker');
+                const palette = this._createPalette(baseColor);
+                DomUtils.setOutput('color-output', palette.join('\n'));
+            }
+
+            static _convertColor(color) {
+                const results = [];
+                
+                if (color.startsWith('#')) {
+                    const hex = color.slice(1);
+                    const r = parseInt(hex.substr(0,2), 16);
+                    const g = parseInt(hex.substr(2,2), 16);
+                    const b = parseInt(hex.substr(4,2), 16);
+                    
+                    results.push(`HEX: ${color}`);
+                    results.push(`RGB: rgb(${r}, ${g}, ${b})`);
+                    results.push(`HSL: ${this._rgbToHsl(r, g, b)}`);
+                }
+                
+                return results;
+            }
+
+            static _createPalette(baseColor) {
+                const colors = [`Base: ${baseColor}`];
+                const hsl = this._hexToHsl(baseColor);
+                
+                colors.push(`Complementar: ${this._hslToHex((hsl.h + 180) % 360, hsl.s, hsl.l)}`);
+                colors.push(`Análoga 1: ${this._hslToHex((hsl.h + 30) % 360, hsl.s, hsl.l)}`);
+                colors.push(`Análoga 2: ${this._hslToHex((hsl.h - 30 + 360) % 360, hsl.s, hsl.l)}`);
+                colors.push(`Mais Clara: ${this._hslToHex(hsl.h, hsl.s, Math.min(hsl.l + 20, 100))}`);
+                colors.push(`Mais Escura: ${this._hslToHex(hsl.h, hsl.s, Math.max(hsl.l - 20, 0))}`);
+                
+                return colors;
+            }
+
+            static _rgbToHsl(r, g, b) {
+                r /= 255; g /= 255; b /= 255;
+                const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                let h, s, l = (max + min) / 2;
+
+                if (max === min) {
+                    h = s = 0;
+                } else {
+                    const d = max - min;
+                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                    switch (max) {
+                        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                        case g: h = (b - r) / d + 2; break;
+                        case b: h = (r - g) / d + 4; break;
+                    }
+                    h /= 6;
+                }
+
+                return `hsl(${Math.round(h * 360)}, ${Math.round(s * 100)}%, ${Math.round(l * 100)}%)`;
+            }
+
+            static _hexToHsl(hex) {
+                const r = parseInt(hex.slice(1, 3), 16) / 255;
+                const g = parseInt(hex.slice(3, 5), 16) / 255;
+                const b = parseInt(hex.slice(5, 7), 16) / 255;
+                
+                const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                let h, s, l = (max + min) / 2;
+
+                if (max === min) {
+                    h = s = 0;
+                } else {
+                    const d = max - min;
+                    s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+                    switch (max) {
+                        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
+                        case g: h = (b - r) / d + 2; break;
+                        case b: h = (r - g) / d + 4; break;
+                    }
+                    h /= 6;
+                }
+
+                return {h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100)};
+            }
+
+            static _hslToHex(h, s, l) {
+                l /= 100; s /= 100;
+                const c = (1 - Math.abs(2 * l - 1)) * s;
+                const x = c * (1 - Math.abs((h / 60) % 2 - 1));
+                const m = l - c/2;
+                let r = 0, g = 0, b = 0;
+
+                if (0 <= h && h < 60) {
+                    r = c; g = x; b = 0;
+                } else if (60 <= h && h < 120) {
+                    r = x; g = c; b = 0;
+                } else if (120 <= h && h < 180) {
+                    r = 0; g = c; b = x;
+                } else if (180 <= h && h < 240) {
+                    r = 0; g = x; b = c;
+                } else if (240 <= h && h < 300) {
+                    r = x; g = 0; b = c;
+                } else if (300 <= h && h < 360) {
+                    r = c; g = 0; b = x;
+                }
+
+                r = Math.round((r + m) * 255);
+                g = Math.round((g + m) * 255);
+                b = Math.round((b + m) * 255);
+
+                return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+            }
+        }
+
+        // ========== APPLICATION INITIALIZATION (KISS Principle) ==========
+        class Application {
+            static init() {
+                this._syncColorInputs();
+                this._setupEventListeners();
+                console.log('🚀 DevTools Suite inicializado com sucesso!');
+            }
+
+            static _syncColorInputs() {
+                const colorPicker = DomUtils.getElement('color-picker');
+                const colorInput = DomUtils.getElement('color-input');
+
+                colorPicker?.addEventListener('change', function() {
+                    DomUtils.setValue('color-input', this.value);
+                });
+
+                colorInput?.addEventListener('input', function() {
+                    if (this.value.startsWith('#') && this.value.length === 7) {
+                        DomUtils.setValue('color-picker', this.value);
+                    }
+                });
+            }
+
+            static _setupEventListeners() {
+                // Add any additional global event listeners here
+                document.addEventListener('keydown', (e) => {
+                    if (e.ctrlKey && e.key === 'Enter') {
+                        e.preventDefault();
+                        // Could implement global quick actions here
+                    }
+                });
+            }
+        }
+
+        // ========== AUTO-INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            Application.init();
+        });
+
+        // ========== GLOBAL ERROR HANDLING ==========
+        window.addEventListener('error', (event) => {
+            console.error('🚨 Erro capturado:', event.error);
+            // In production, you might want to send this to an error reporting service
+        });
+
+        // ========== PERFORMANCE MONITORING (Optional) ==========
+        if (typeof performance !== 'undefined' && performance.mark) {
+            performance.mark('devtools-suite-loaded');
+        }
+    </script>
+</body>
+</html>
